@@ -1,0 +1,8 @@
+services:
+  web:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      # pasta do projeto montada no container: ao salvar um arquivo, basta recarregar o navegador
+      - ./:/usr/share/nginx/html:ro
