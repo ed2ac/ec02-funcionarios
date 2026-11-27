@@ -45,6 +45,11 @@
         <div class="card">
           <div class="card-header">Funcionários cadastrados</div>
           <div class="card-body table-responsive">
+            <div class="input-group mb-3">
+              <input type="text" id="busca" class="form-control" placeholder="Buscar por nome...">
+              <button type="button" id="btnBuscar" class="btn btn-outline-primary">Buscar</button>
+            </div>
+            <div id="resultadoBusca" class="mb-3"></div>
             <table class="table table-striped align-middle">
               <thead>
                 <tr><th>ID</th><th>Nome</th><th>Idade</th><th>Cargo</th><th>Salário</th><th>Ações</th></tr>
@@ -55,9 +60,22 @@
         </div>
       </div>
     </div>
+    <div class="card my-4">
+      <div class="card-header">Relatórios</div>
+      <div class="card-body">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <button type="button" id="relSalarioAlto" class="btn btn-outline-success">Salário acima de R$ 5.000</button>
+          <button type="button" id="relMediaSalarial" class="btn btn-outline-primary">Média salarial</button>
+          <button type="button" id="relCargos" class="btn btn-outline-secondary">Cargos (sem repetição)</button>
+          <button type="button" id="relNomes" class="btn btn-outline-secondary">Nomes em maiúsculo</button>
+        </div>
+        <div id="resultadoRelatorio" class="border rounded p-3 bg-white">Escolha um relatório.</div>
+      </div>
+    </div>
   </main>
 
   <script src="js/Funcionario.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/relatorios.js"></script>
 </body>
 </html>
