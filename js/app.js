@@ -68,9 +68,15 @@ const voltarParaCadastro = () => {
 };
 
 // ---------- tabela ----------
+// Desenha a tabela. Se houver texto na busca, mostra só os funcionários encontrados por buscarPorNome.
 const renderizarTabela = () => {
+  const termo = document.getElementById("busca").value.trim();
+  const visiveis = termo ? buscarPorNome(termo) : funcionarios;
   tabela.innerHTML = "";
-  funcionarios.forEach((f) => {
+  if (visiveis.length === 0) {
+    tabela.innerHTML = `<tr><td colspan="6" class="text-center text-muted">${termo ? "Nenhum funcionário encontrado." : "Nenhum funcionário cadastrado."}</td></tr>`;
+  }
+  visiveis.forEach((f) => {
     const linha = document.createElement("tr");
     linha.innerHTML = `
       <td>${f.id}</td><td>${f.nome}</td><td>${f.idade}</td><td>${f.cargo}</td><td>${formatarMoeda(f.salario)}</td>

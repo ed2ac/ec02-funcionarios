@@ -26,9 +26,12 @@ document.getElementById("relNomes").onclick = function () {
   mostrar("Nomes em maiúsculo", listaHtml(funcionarios.map((f) => f.nome.toUpperCase())));
 };
 
-// busca por nome (usa a arrow function buscarPorNome do app.js)
-document.getElementById("btnBuscar").onclick = function () {
-  const termo = document.getElementById("busca").value.trim();
-  const encontrados = termo ? buscarPorNome(termo).map((f) => `#${f.id} - ${f.toString()}`) : [];
-  document.getElementById("resultadoBusca").innerHTML = termo ? listaHtml(encontrados) : "";
+// busca por nome: a tabela é redesenhada a cada letra digitada (renderizarTabela usa buscarPorNome)
+document.getElementById("busca").oninput = function () {
+  renderizarTabela();
+};
+
+document.getElementById("btnLimparBusca").onclick = function () {
+  document.getElementById("busca").value = "";
+  renderizarTabela();
 };

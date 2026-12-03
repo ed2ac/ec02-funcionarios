@@ -6,3 +6,5 @@ services:
     volumes:
       # pasta do projeto montada no container: ao salvar um arquivo, basta recarregar o navegador
       - ./:/usr/share/nginx/html:ro
+      # configuração do nginx sem cache (ver nginx.conf)
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
