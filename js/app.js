@@ -21,16 +21,47 @@ const atualizar = (id, dados) => buscarPorId(id).atualizar(dados.nome, dados.ida
 //   const buscarPorId = (id) => funcionarios.find((f) => f.id === id);
 // A arrow function dispensa "function" e, com uma única expressão, também o "return" e as chaves.
 
+// Converte um valor digitado no formato brasileiro ("5.000,50", "5000,5", "5000") em número.
+// Devolve NaN se o texto não for um valor válido.
+const lerValor = (texto) => {
+  const t = texto.trim();
+  if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(t)) return Number(t.replace(/\./g, "").replace(",", "."));
+  if (/^\d+(,\d{1,2})?$/.test(t)) return Number(t.replace(",", "."));
+  if (/^\d+(\.\d{1,2})?$/.test(t)) return Number(t);
+  return NaN;
+};
+
 const lerFormulario = () => ({
   nome: document.getElementById("nome").value.trim(),
   idade: Number(document.getElementById("idade").value),
-  cargo: document.getElementById("cargo").value.trim(),
-  salario: Number(document.getElementById("salario").value),
+  idadeTexto: document.getElementById("idade").value,
+  cargo: document.getElementById("cargo").value,
+  salario: lerValor(document.getElementById("salario").value),
 });
+
+// Confere os dados e devolve um objeto { campo: mensagem } com os problemas encontrados
+const validar = (dados) => {
+  const erros = {};
+  if (!dados.nome) erros.nome = "Informe o nome.";
+  if (!dados.idadeTexto) erros.idade = "Informe a idade.";
+  else if (!Number.isInteger(dados.idade) || dados.idade < 14) erros.idade = "A idade deve ser um número inteiro de pelo menos 14 anos.";
+  if (!dados.cargo) erros.cargo = "Selecione o cargo.";
+  if (Number.isNaN(dados.salario)) erros.salario = "Informe um salário válido, por exemplo 5.000,00 ou 5000,50.";
+  return erros;
+};
+
+// Marca em vermelho os campos com erro e mostra a mensagem embaixo de cada um
+const mostrarErros = (erros) => {
+  ["nome", "idade", "cargo", "salario"].forEach((campo) => {
+    document.getElementById(campo).classList.toggle("is-invalid", Boolean(erros[campo]));
+    document.getElementById(`erro-${campo}`).textContent = erros[campo] || "";
+  });
+};
 
 const voltarParaCadastro = () => {
   idEditando = null;
   form.reset();
+  mostrarErros({});
   btnSalvar.textContent = "Cadastrar";
   tituloForm.textContent = "Cadastrar funcionário";
   btnCancelar.classList.add("d-none");
@@ -54,7 +85,7 @@ const renderizarTabela = () => {
       document.getElementById("nome").value = f.nome;
       document.getElementById("idade").value = f.idade;
       document.getElementById("cargo").value = f.cargo;
-      document.getElementById("salario").value = f.salario;
+      document.getElementById("salario").value = f.salario.toLocaleString("pt-BR", { minimumFractionDigits: 2 });
       btnSalvar.textContent = "Salvar alterações";
       tituloForm.textContent = `Editar funcionário #${f.id}`;
       btnCancelar.classList.remove("d-none");
@@ -75,6 +106,12 @@ const renderizarTabela = () => {
 form.addEventListener("submit", function (evento) {
   evento.preventDefault();
   const dados = lerFormulario();
+  const erros = validar(dados);
+  mostrarErros(erros);
+  if (Object.keys(erros).length > 0) {
+    console.log("Cadastro não realizado: há campos com erro.");
+    return;
+  }
   if (idEditando === null) {
     const novo = new Funcionario(proximoId++, dados.nome, dados.idade, dados.cargo, dados.salario);
     funcionarios.push(novo);
